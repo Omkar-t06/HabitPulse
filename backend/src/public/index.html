@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Push Notification Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F172A;
+      --card-bg: #1E293B;
+      --border: #334155;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #00F5D4;
+      --primary-hover: #00D1B2;
+      --danger: #F43F5E;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.05em;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(0, 245, 212, 0.1);
+    }
+
+    .device-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .device-item {
+      display: flex;
+      align-items: center;
+      padding: 0.75rem;
+      background: rgba(15, 23, 42, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .device-item:hover {
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .device-item input[type="checkbox"] {
+      margin-right: 1rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      accent-color: var(--primary);
+    }
+    
+    .device-info {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .device-token {
+      font-size: 0.9rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem 0;
+    }
+
+    .select-all {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    
+    .select-all a {
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    
+    .select-all a:hover {
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--card-bg);
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+      transform: translateY(150%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 50;
+    }
+    
+    .toast.show {
+      transform: translateY(0);
+    }
+    
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Push Notification Center</h1>
+      <p class="subtitle">Broadcast messages or target specific devices</p>
+    </header>
+
+    <div class="grid">
+      <!-- Compose Section -->
+      <div class="card">
+        <h2>Compose Message</h2>
+        <div class="form-group">
+          <label for="title">Title</label>
+          <input type="text" id="title" placeholder="e.g., New Habit Reminder 🔔" required>
+        </div>
+        <div class="form-group">
+          <label for="body">Body</label>
+          <textarea id="body" placeholder="e.g., Don't forget to drink water today!" required></textarea>
+        </div>
+        
+        <div class="button-group">
+          <button class="btn-primary" id="btn-broadcast">Broadcast to All</button>
+          <button class="btn-secondary" id="btn-send-selected">Send to Selected</button>
+        </div>
+      </div>
+
+      <!-- Devices Section -->
+      <div class="card">
+        <h2>Registered Devices <span id="device-count" style="color: var(--text-muted); font-size: 1rem; font-weight: normal;">(0)</span></h2>
+        
+        <div class="select-all">
+          <span id="selected-count">0 selected</span>
+          <div>
+            <a id="btn-select-all">Select All</a> | 
+            <a id="btn-deselect-all">Clear</a>
+          </div>
+        </div>
+
+        <div class="device-list" id="device-list">
+          <div class="empty-state">Loading devices...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Notification sent!</div>
+
+  <script>
+    let tokensData = [];
+
+    const fetchTokens = async () => {
+      try {
+        const res = await fetch('/api/push/tokens');
+        tokensData = await res.json();
+        renderDevices();
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to fetch devices', true);
+      }
+    };
+
+    const renderDevices = () => {
+      const list = document.getElementById('device-list');
+      const count = document.getElementById('device-count');
+      count.textContent = `(${tokensData.length})`;
+      
+      if (tokensData.length === 0) {
+        list.innerHTML = '<div class="empty-state">No devices registered yet.</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      tokensData.forEach((device) => {
+        const item = document.createElement('label');
+        item.className = 'device-item';
+        
+        const date = new Date(device.createdAt).toLocaleString();
+        
+        item.innerHTML = `
+          <input type="checkbox" value="${device.token}" class="device-checkbox">
+          <div class="device-info">
+            <div class="device-token">${device.token}</div>
+            <div class="device-date">Registered: ${date}</div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+
+      // Add event listeners to checkboxes
+      document.querySelectorAll('.device-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+      });
+    };
+
+    const updateSelectedCount = () => {
+      const selected = document.querySelectorAll('.device-checkbox:checked').length;
+      document.getElementById('selected-count').textContent = `${selected} selected`;
+    };
+
+    const showToast = (message, isError = false) => {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      if (isError) {
+        toast.classList.add('error');
+      } else {
+        toast.classList.remove('error');
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    };
+
+    // Actions
+    document.getElementById('btn-select-all').addEventListener('click', () => {
+      document.querySelectorAll('.device-checkbox').forEach(cb => cb.checked = true);
+      updateSelectedCount();
+    });
+
+    document.getElementById('btn-deselect-all').addEventListener('click', () => {
+      document.querySelectorAll('.device-checkbox').forEach(cb => cb.checked = false);
+      updateSelectedCount();
+    });
+
+    const sendPush = async (endpoint, payload) => {
+      try {
+        const res = await fetch(`/api/push/${endpoint}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+          showToast(`Success: Sent ${data.sentCount || data.tickets?.length || 0} notifications`);
+          // clear fields
+          document.getElementById('title').value = '';
+          document.getElementById('body').value = '';
+        } else {
+          showToast(`Error: ${data.error}`, true);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Network error', true);
+      }
+    };
+
+    document.getElementById('btn-broadcast').addEventListener('click', () => {
+      const title = document.getElementById('title').value.trim();
+      const body = document.getElementById('body').value.trim();
+      
+      if (!title || !body) return showToast('Title and body are required', true);
+      
+      if (confirm('Are you sure you want to broadcast to ALL devices?')) {
+        sendPush('broadcast', { title, body, data: { screen: '/' } });
+      }
+    });
+
+    document.getElementById('btn-send-selected').addEventListener('click', () => {
+      const title = document.getElementById('title').value.trim();
+      const body = document.getElementById('body').value.trim();
+      
+      const selectedTokens = Array.from(document.querySelectorAll('.device-checkbox:checked'))
+                                  .map(cb => cb.value);
+
+      if (!title || !body) return showToast('Title and body are required', true);
+      if (selectedTokens.length === 0) return showToast('Select at least one device', true);
+
+      sendPush('send', { tokens: selectedTokens, title, body, data: { screen: '/' } });
+    });
+
+    // Init
+    fetchTokens();
+  </script>
+</body>
+</html>
