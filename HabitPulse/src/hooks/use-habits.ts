@@ -7,15 +7,19 @@ export function useHabits() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadHabits = useCallback(async () => {
+  const loadHabits = useCallback(async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) {
+        setLoading(true);
+      }
       const data = await storage.getHabits();
       setHabits(data);
     } catch (error) {
       console.error('Failed to load habits:', error);
     } finally {
-      setLoading(false);
+      if (showLoading) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -53,41 +57,61 @@ export function useHabits() {
   };
 
   const deleteHabit = async (habit: Habit) => {
-    await cancelHabitReminders(habit.notificationIds);
-    await storage.deleteHabit(habit.id);
-    await loadHabits();
+    setHabits((currentHabits) => currentHabits.filter((item) => item.id !== habit.id));
+
+    try {
+      await cancelHabitReminders(habit.notificationIds);
+      await storage.deleteHabit(habit.id);
+      await loadHabits(false);
+    } catch (error) {
+      console.error('Failed to delete habit:', error);
+      await loadHabits(false);
+    }
   };
 
   const markHabitDone = async (habit: Habit) => {
     const today = new Date().toISOString().split('T')[0];
     const lastCompleted = habit.lastCompletedISO ? habit.lastCompletedISO.split('T')[0] : null;
+    const isDoneToday = lastCompleted === today;
 
-    if (lastCompleted === today) {
-      // Already done today
-      return;
-    }
+    let updatedHabit: Habit;
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
-
-    let newStreak = habit.streak;
-    if (lastCompleted === yesterdayStr) {
-      // Continued streak
-      newStreak += 1;
+    if (isDoneToday) {
+      updatedHabit = {
+        ...habit,
+        streak: Math.max(0, habit.streak - 1),
+        lastCompletedISO: null,
+      };
     } else {
-      // Missed a day or first time
-      newStreak = 1;
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+      let newStreak = habit.streak;
+      if (lastCompleted === yesterdayStr) {
+        // Continued streak
+        newStreak += 1;
+      } else {
+        // Missed a day or first time
+        newStreak = 1;
+      }
+
+      updatedHabit = {
+        ...habit,
+        streak: newStreak,
+        lastCompletedISO: new Date().toISOString(),
+      };
     }
 
-    const updatedHabit = {
-      ...habit,
-      streak: newStreak,
-      lastCompletedISO: new Date().toISOString(),
-    };
+    setHabits((currentHabits) => currentHabits.map((item) => (item.id === habit.id ? updatedHabit : item)));
 
-    await storage.saveHabit(updatedHabit);
-    await loadHabits();
+    try {
+      await storage.saveHabit(updatedHabit);
+      await loadHabits(false);
+    } catch (error) {
+      console.error('Failed to update habit status:', error);
+      await loadHabits(false);
+    }
   };
 
   return {
