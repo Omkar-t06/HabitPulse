@@ -28,11 +28,20 @@ export default function Home() {
     const lastCompleted = item.lastCompletedISO ? item.lastCompletedISO.split('T')[0] : null;
     const isDoneToday = lastCompleted === today;
 
+    const handleCardPress = () => {
+      router.push(`/habit/${item.id}`);
+    };
+
+    const handleDonePress = (event: any) => {
+      event.stopPropagation();
+      markHabitDone(item);
+    };
+
     return (
       <TouchableOpacity
         style={styles.habitCard}
         activeOpacity={0.8}
-        onPress={() => router.push(`/habit/${item.id}` as any)}
+        onPress={handleCardPress}
       >
         <View style={styles.habitInfo}>
           <View style={styles.emojiContainer}>
@@ -49,7 +58,7 @@ export default function Home() {
         <TouchableOpacity
           style={[styles.doneButton, isDoneToday && styles.doneButtonActive]}
           activeOpacity={0.7}
-          onPress={() => markHabitDone(item)}
+          onPress={handleDonePress}
         >
           <Text style={styles.doneButtonText}>{isDoneToday ? '✓' : ''}</Text>
         </TouchableOpacity>
